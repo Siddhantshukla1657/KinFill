@@ -136,7 +136,9 @@ export default function App() {
   }
 
   function openOptions() {
-    if (chrome.runtime.openOptionsPage) {
+    if (chrome.tabs && chrome.tabs.create) {
+      chrome.tabs.create({ url: chrome.runtime.getURL('options.html') });
+    } else if (chrome.runtime.openOptionsPage) {
       chrome.runtime.openOptionsPage();
     } else {
       window.open(chrome.runtime.getURL('options.html'));

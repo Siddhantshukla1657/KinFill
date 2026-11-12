@@ -23,6 +23,10 @@ export default defineConfig({
         description: 'Fill form for active person',
       },
     },
+    options_ui: {
+      page: 'options.html',
+      open_in_tab: true,
+    },
     browser_specific_settings: {
       gecko: {
         id: 'kinfill@extension.local',
