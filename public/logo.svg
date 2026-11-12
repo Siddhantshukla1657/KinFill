@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="60%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+
+    <!-- Outer Shield / Container Glow -->
+    <linearGradient id="shieldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#2563EB" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <!-- Primary 'Kin' Spine Gradient -->
+    <linearGradient id="spineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+
+    <!-- Upper Kin Branch (Connected Family Node) -->
+    <linearGradient id="upperBranch" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <!-- Lower Kin Branch / Dynamic Fill Stream -->
+    <linearGradient id="lowerBranch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="70%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+
+    <!-- Subtle Inner Glow Filter -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <!-- Form Input Slot Mask Gradients -->
+    <linearGradient id="slotGleam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base Squircle Container with Soft Bevel -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)" stroke="url(#shieldBorder)" stroke-width="4.5"/>
+
+  <!-- Subtle Decorative Vault Rings in Background -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="8 12" opacity="0.6"/>
+  <circle cx="256" cy="256" r="140" fill="none" stroke="#1E293B" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- The Geometric Emblem: Stylized Interlocking 'K' + Connected Kin Nodes + Precise Form Fill Vector -->
+  <g id="kinfill-mark" filter="url(#softGlow)">
+    <!-- Central Anchor Spine: Rounded vertical column with notch -->
+    <rect x="144" y="132" width="48" height="248" rx="24" fill="url(#spineGrad)"/>
+
+    <!-- Core Pivot Node (The Primary Identity Dot) -->
+    <circle cx="168" cy="180" r="12" fill="#EFF6FF" opacity="0.95"/>
+
+    <!-- Upper Diagonal Arm (Kin Link Node): Curves upwards into a connected person node -->
+    <path d="M 188 232 C 220 232, 260 190, 312 152 C 324 143, 342 151, 340 166 C 336 194, 276 270, 228 280 Z" 
+          fill="url(#upperBranch)"/>
+    <!-- Upper Person Node Orbital -->
+    <circle cx="334" cy="164" r="22" fill="#38BDF8"/>
+    <circle cx="334" cy="164" r="10" fill="#FFFFFF"/>
+
+    <!-- Lower Dynamic Fill Blade: Glides cleanly down into the input slot -->
+    <path d="M 188 274 L 292 370 C 304 381, 324 377, 330 362 C 342 334, 306 280, 240 248 Z" 
+          fill="url(#lowerBranch)"/>
+    <!-- Lower Target Slot Node / Precision Check -->
+    <circle cx="320" cy="356" r="18" fill="#10B981"/>
+    <circle cx="320" cy="356" r="8" fill="#FFFFFF"/>
+
+    <!-- Horizontal Form Slot Accent: Symbolizes field fill alignment -->
+    <rect x="220" y="246" width="130" height="18" rx="9" fill="url(#slotGleam)" opacity="0.95"/>
+    <rect x="360" y="246" width="22" height="18" rx="6" fill="#34D399"/>
+  </g>
+
+  <!-- Ambient Light Spark at intersection -->
+  <circle cx="216" cy="255" r="5" fill="#FFFFFF"/>
+</svg>
