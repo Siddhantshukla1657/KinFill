@@ -329,7 +329,7 @@ export default function App() {
       {/* Sidebar */}
       <div style={styles.sidebar}>
         <div style={styles.logoRow}>
-          <img src="/logo.svg" width="28" height="28" alt="KinFill" style={{ marginRight: 10, borderRadius: 6 }} />
+          <img src="/logo.png" width="28" height="28" alt="KinFill" style={{ marginRight: 10, borderRadius: 6 }} />
           <span style={styles.logoText}>KinFill</span>
         </div>
 

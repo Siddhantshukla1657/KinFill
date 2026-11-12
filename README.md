@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" width="128" height="128" alt="KinFill Emblem" />
+  <img src="public/logo.png" width="140" height="140" alt="KinFill Emblem" />
 </p>
 
 <h1 align="center">KinFill</h1>

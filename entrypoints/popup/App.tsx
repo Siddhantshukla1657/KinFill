@@ -159,7 +159,7 @@ export default function App() {
     return (
       <div style={styles.container}>
         <div style={styles.header}>
-          <img src="/logo.svg" width="24" height="24" alt="KinFill" style={{ borderRadius: 5 }} />
+          <img src="/logo.png" width="24" height="24" alt="KinFill" style={{ borderRadius: 5 }} />
           <h2 style={styles.title}>Welcome to KinFill</h2>
         </div>
         <p style={styles.desc}>
@@ -254,7 +254,7 @@ export default function App() {
       {/* Top Bar */}
       <div style={styles.topBar}>
         <div style={styles.brandRow}>
-          <img src="/logo.svg" width="22" height="22" alt="KinFill" style={{ marginRight: 8, borderRadius: 5 }} />
+          <img src="/logo.png" width="22" height="22" alt="KinFill" style={{ marginRight: 8, borderRadius: 5 }} />
           <span style={styles.brandName}>KinFill</span>
         </div>
         <div style={styles.topActions}>
