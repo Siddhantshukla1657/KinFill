@@ -10,7 +10,7 @@ import {
   getVaultData,
   saveVaultData,
 } from '../../src/core/vault/storage';
-import { Shield, ShieldAlert, ShieldCheck, User, Users, Settings, Play, RotateCcw, Lock } from 'lucide-react';
+import { Shield, ShieldAlert, ShieldCheck, User, Users, Settings, Play, RotateCcw, Lock, Eye, EyeOff } from 'lucide-react';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -21,8 +21,10 @@ export default function App() {
   // Setup form states
   const [masterPassphrase, setMasterPassphrase] = useState('');
   const [confirmPassphrase, setConfirmPassphrase] = useState('');
+  const [showSetupPasswords, setShowSetupPasswords] = useState(false);
   const [initialName, setInitialName] = useState('');
   const [unlockPassword, setUnlockPassword] = useState('');
+  const [showUnlockPassword, setShowUnlockPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -192,9 +194,19 @@ export default function App() {
             />
           </div>
           <div style={styles.inputGroup}>
-            <label style={styles.label}>Master Passphrase</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label style={styles.label}>Master Passphrase</label>
+              <button
+                type="button"
+                onClick={() => setShowSetupPasswords(!showSetupPasswords)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B', display: 'flex', alignItems: 'center', fontSize: 11, gap: 4 }}
+              >
+                {showSetupPasswords ? <EyeOff style={{ width: 13, height: 13 }} /> : <Eye style={{ width: 13, height: 13 }} />}
+                {showSetupPasswords ? 'Hide' : 'Show'}
+              </button>
+            </div>
             <input
-              type="password"
+              type={showSetupPasswords ? 'text' : 'password'}
               placeholder="At least 6 characters"
               value={masterPassphrase}
               onChange={(e) => setMasterPassphrase(e.target.value)}
@@ -205,7 +217,7 @@ export default function App() {
           <div style={styles.inputGroup}>
             <label style={styles.label}>Confirm Passphrase</label>
             <input
-              type="password"
+              type={showSetupPasswords ? 'text' : 'password'}
               placeholder="Re-enter passphrase"
               value={confirmPassphrase}
               onChange={(e) => setConfirmPassphrase(e.target.value)}
@@ -235,15 +247,36 @@ export default function App() {
         </div>
         <p style={styles.desc}>Enter your master passphrase to unlock and fill forms.</p>
         <form onSubmit={handleUnlock} style={styles.form}>
-          <input
-            type="password"
-            placeholder="Master Passphrase"
-            value={unlockPassword}
-            onChange={(e) => setUnlockPassword(e.target.value)}
-            style={styles.input}
-            autoFocus
-            required
-          />
+          <div style={{ position: 'relative', width: '100%' }}>
+            <input
+              type={showUnlockPassword ? 'text' : 'password'}
+              placeholder="Master Passphrase"
+              value={unlockPassword}
+              onChange={(e) => setUnlockPassword(e.target.value)}
+              style={{ ...styles.input, width: '100%', paddingRight: 34 }}
+              autoFocus
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowUnlockPassword(!showUnlockPassword)}
+              style={{
+                position: 'absolute',
+                right: 8,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#64748B',
+                display: 'flex',
+                alignItems: 'center',
+                padding: 2,
+              }}
+            >
+              {showUnlockPassword ? <EyeOff style={{ width: 15, height: 15 }} /> : <Eye style={{ width: 15, height: 15 }} />}
+            </button>
+          </div>
           {errorMsg && <div style={styles.errorBanner}>{errorMsg}</div>}
           <button type="submit" style={styles.primaryBtn}>
             Unlock Vault

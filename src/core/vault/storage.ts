@@ -94,38 +94,32 @@ export async function unlockVault(passphrase: string): Promise<boolean> {
   }
 
   const saltBytes = base64ToUint8Array(envelope.salt);
-  const key = await deriveKeyFromPassphrase(passphrase, saltBytes);
 
-  // Validate passphrase by attempting decrypt
-  let decryptOk = false;
-  try {
-    await decryptData<VaultData>(envelope, key);
-    decryptOk = true;
-  } catch (err: any) {
-    // Distinguish integrity failure (salt mismatch / corrupted vault) from wrong passphrase.
-    // A corrupted envelope throws "Integrity check failed" or "Decryption failed".
-    // We surface it as a clear recovery message instead of a silent false.
-    if (err?.message?.includes('Integrity check failed')) {
-      throw new Error(
-        'Vault data is corrupt (salt mismatch from a previous bug). ' +
-        'Please go to chrome://extensions → KinFill → Remove, ' +
-        'then reload the extension and create a new vault.'
-      );
+  // Try exact passphrase first, then trimmed variant if different
+  const candidates = [passphrase];
+  if (passphrase.trim() !== passphrase) {
+    candidates.push(passphrase.trim());
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const key = await deriveKeyFromPassphrase(candidate, saltBytes);
+      await decryptData<VaultData>(envelope, key);
+
+      // Cache key in session storage
+      const session = getSessionStorage();
+      if (session) {
+        const rawKey = await exportRawKey(key);
+        await session.set({ [SESSION_KEY_RAW]: rawKey });
+      }
+
+      return true;
+    } catch {
+      // Try next candidate
     }
-    // Wrong passphrase — return false so the UI can show "Incorrect passphrase"
-    return false;
   }
 
-  if (!decryptOk) return false;
-
-  // Cache key in session storage
-  const session = getSessionStorage();
-  if (session) {
-    const rawKey = await exportRawKey(key);
-    await session.set({ [SESSION_KEY_RAW]: rawKey });
-  }
-
-  return true;
+  return false;
 }
 
 /**

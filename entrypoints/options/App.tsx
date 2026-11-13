@@ -36,14 +36,26 @@ import {
   IdCard,
   UserCheck,
   Key,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [unlockPassword, setUnlockPassword] = useState('');
+  const [showUnlockPassword, setShowUnlockPassword] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  async function handleHardReset() {
+    await chrome.storage.local.clear();
+    const session = (chrome.storage as any).session;
+    if (session) await session.clear();
+    setShowResetConfirm(false);
+    window.location.reload();
+  }
 
   // Active navigation tab
   const [activeTab, setActiveTab] = useState<'people' | 'addresses' | 'custom' | 'security'>('people');
@@ -340,20 +352,98 @@ export default function App() {
             All profiles, IDs, and shared addresses are encrypted locally on this device. Enter your master passphrase to continue.
           </p>
           <form onSubmit={handleUnlock} style={{ width: '100%' }}>
-            <input
-              type="password"
-              placeholder="Master Passphrase"
-              value={unlockPassword}
-              onChange={(e) => setUnlockPassword(e.target.value)}
-              style={styles.fullWidthInput}
-              autoFocus
-              required
-            />
+            <div style={{ position: 'relative', width: '100%', marginBottom: 14 }}>
+              <input
+                type={showUnlockPassword ? 'text' : 'password'}
+                placeholder="Master Passphrase"
+                value={unlockPassword}
+                onChange={(e) => setUnlockPassword(e.target.value)}
+                style={{ ...styles.fullWidthInput, paddingRight: 40 }}
+                autoFocus
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowUnlockPassword(!showUnlockPassword)}
+                style={{
+                  position: 'absolute',
+                  right: 12,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: '#64748B',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {showUnlockPassword ? <EyeOff style={{ width: 18, height: 18 }} /> : <Eye style={{ width: 18, height: 18 }} />}
+              </button>
+            </div>
             {errorMsg && <div style={styles.errorBox}>{errorMsg}</div>}
             <button type="submit" style={styles.primaryBtnLarge}>
               Unlock Management Dashboard
             </button>
           </form>
+
+          <div style={{ marginTop: 20, textAlign: 'center', width: '100%' }}>
+            {!showResetConfirm ? (
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm(true)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#DC2626',
+                  fontSize: 12,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                }}
+              >
+                Forgot passphrase or corrupted vault? Reset Vault
+              </button>
+            ) : (
+              <div style={{ marginTop: 12, padding: 14, backgroundColor: '#FEF2F2', borderRadius: 8, border: '1px solid #FECACA', textAlign: 'left' }}>
+                <p style={{ fontSize: 13, color: '#991B1B', margin: '0 0 10px 0', lineHeight: 1.4, fontWeight: 500 }}>
+                  This permanently wipes all local vault data and restores KinFill to initial setup. This cannot be undone.
+                </p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={handleHardReset}
+                    style={{
+                      padding: '8px 14px',
+                      fontSize: 12,
+                      backgroundColor: '#DC2626',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Yes, Delete Everything & Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowResetConfirm(false)}
+                    style={{
+                      padding: '8px 14px',
+                      fontSize: 12,
+                      backgroundColor: '#F1F5F9',
+                      color: '#334155',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );
