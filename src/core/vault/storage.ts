@@ -230,10 +230,26 @@ export async function getVaultData(): Promise<VaultData> {
 
 /**
  * Saves and encrypts full vault data atomically.
+ * Re-uses the original salt from the stored envelope so that the passphrase-derived
+ * session key (which was derived from that salt at unlock / init time) continues to
+ * decrypt future saves correctly.  A fresh random IV is still generated inside
+ * encryptData() on every call, so semantic security is preserved.
  */
 export async function saveVaultData(data: VaultData): Promise<void> {
   const key = await getCachedSessionKey();
-  const salt = generateSalt();
+
+  // Read the existing envelope to retrieve its salt.  The session key was derived
+  // from that salt, so we must keep them in sync.  generateSalt() here would
+  // produce a salt that no longer matches the key → unlock would always fail.
+  const existingResult = await getLocalStorage().get(STORAGE_KEY_ENVELOPE);
+  const existingEnvelope = existingResult
+    ? (existingResult[STORAGE_KEY_ENVELOPE] as VaultEnvelope | undefined)
+    : undefined;
+
+  const salt = existingEnvelope
+    ? base64ToUint8Array(existingEnvelope.salt)
+    : generateSalt(); // only hit on a brand-new vault before any envelope exists
+
   const envelope = await encryptData(data, key, salt);
 
   const publicIndex: PublicIndex = {
