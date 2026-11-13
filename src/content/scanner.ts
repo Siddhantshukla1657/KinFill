@@ -20,6 +20,47 @@ export function isElementVisible(el: HTMLElement): boolean {
 }
 
 /**
+ * Checks whether a form input, select, or radio button has already been filled by the user
+ * or an earlier step (e.g. multi-passenger booking).
+ * If already filled, KinFill preserves existing values and does not overwrite them.
+ */
+export function isElementAlreadyFilled(el: HTMLElement): boolean {
+  if (el instanceof HTMLSelectElement) {
+    if (el.selectedIndex <= 0) return false;
+    const selectedOpt = el.options[el.selectedIndex];
+    if (!selectedOpt) return false;
+    const val = (selectedOpt.value || '').trim();
+    const txt = (selectedOpt.text || '').trim().toLowerCase();
+    if (!val || txt === '' || txt.startsWith('select') || txt.startsWith('choose') || txt.includes('--') || txt.startsWith('pick')) {
+      return false;
+    }
+    return true;
+  }
+
+  if (el instanceof HTMLInputElement) {
+    if (el.type === 'radio') {
+      if (el.checked) return true;
+      if (el.name) {
+        const root = el.form || el.closest('form') || el.ownerDocument || document;
+        const checkedInGroup = root.querySelector(`input[type="radio"][name="${CSS.escape(el.name)}"]:checked`);
+        return Boolean(checkedInGroup);
+      }
+      return false;
+    }
+    if (el.type === 'checkbox') {
+      return el.checked;
+    }
+    return Boolean(el.value && el.value.trim().length > 0);
+  }
+
+  if (el instanceof HTMLTextAreaElement) {
+    return Boolean(el.value && el.value.trim().length > 0);
+  }
+
+  return false;
+}
+
+/**
  * Extracts label text associated with an input element.
  */
 export function extractLabelText(el: HTMLElement): string {
@@ -94,6 +135,7 @@ export function scanFillableElements(): ScannedElementInfo[] {
       ariaLabel: el.getAttribute('aria-label') || undefined,
       label: extractLabelText(el),
       maxLength: (el as HTMLInputElement).maxLength > 0 ? (el as HTMLInputElement).maxLength : undefined,
+      isFilled: isElementAlreadyFilled(el),
     };
 
     scanned.push({ descriptor, element: el });

@@ -1,4 +1,4 @@
-import { scanFillableElements } from '../src/content/scanner';
+import { scanFillableElements, isElementAlreadyFilled } from '../src/content/scanner';
 import { setElementValue, recordUndoSnapshot, restoreUndoSnapshot } from '../src/content/injector';
 
 export default defineContentScript({
@@ -54,9 +54,18 @@ async function handleExecuteFill(personId?: string): Promise<{ success: boolean;
   for (const item of response.plan) {
     const target = scanned[item.index];
     if (target && target.element) {
+      // Rule: If a field is already filled, do not edit it (preserves Passenger 1 when filling Passenger 2)
+      if (isElementAlreadyFilled(target.element)) {
+        continue;
+      }
       elementsToFill.push(target.element);
       validPlans.push({ element: target.element, value: item.value });
     }
+  }
+
+  if (validPlans.length === 0) {
+    showToast('KinFill: Matching fields are already filled. (No empty fields to overwrite)');
+    return { success: true, filledCount: 0, message: 'Matching fields already filled' };
   }
 
   // Record snapshot for undo

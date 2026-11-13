@@ -10,6 +10,7 @@ export interface FieldDescriptor {
   placeholder?: string;
   ariaLabel?: string;
   maxLength?: number;
+  isFilled?: boolean;
 }
 
 export interface MatchResult {
