@@ -290,13 +290,14 @@ export default function App() {
           {publicIndex.peopleHeaders.map((p) => (
             <button
               key={p.id}
+              type="button"
               onClick={() => handleSwitchActivePerson(p.id)}
               style={{
                 ...styles.chip,
                 ...(p.id === activePerson?.id ? styles.chipActive : {}),
               }}
             >
-              {p.displayName.split(' ')[0]}
+              {(p.displayName || 'Unknown').split(' ')[0]}
             </button>
           ))}
         </div>
@@ -465,15 +466,19 @@ const styles: Record<string, React.CSSProperties> = {
   chipsLabel: {
     fontSize: 11,
     color: '#64748B',
+    flexShrink: 0,
   },
   chip: {
     padding: '3px 8px',
     fontSize: 11,
+    fontFamily: 'inherit',
     borderRadius: 12,
     border: '1px solid #CBD5E1',
     backgroundColor: '#FFFFFF',
+    color: '#334155',
     cursor: 'pointer',
     whiteSpace: 'nowrap',
+    lineHeight: 1.4,
   },
   chipActive: {
     backgroundColor: '#2F6FED',
