@@ -55,6 +55,8 @@ export const BUILTIN_FIELD_DEFS: FieldDef[] = [
     keywords: [
       'gender', 'sex', 'ling', 'gender_identity', 'applicant_gender',
       'passenger_gender', 'male', 'female', 'your_gender', 'gender_select',
+      'pax_gender', 'traveller_gender', 'guest_gender', 'gender_code',
+      'gender_id', 'gen', 'sex_code', 'passenger_sex', 'gender_type',
     ],
     templateId: 'identity',
     group: 'Personal',

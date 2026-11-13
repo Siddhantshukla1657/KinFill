@@ -88,14 +88,38 @@ export function setElementValue(
       }
 
       if (matchedIndex >= 0) {
+        const targetOpt = el.options[matchedIndex];
+
+        // 1. Mark individual option selected states
+        for (let i = 0; i < el.options.length; i++) {
+          el.options[i].selected = (i === matchedIndex);
+        }
         el.selectedIndex = matchedIndex;
+
+        // 2. Invoke native prototype descriptor setter to bypass React / Vue / Angular wrappers
+        const valDescriptor = Object.getOwnPropertyDescriptor(
+          window.HTMLSelectElement.prototype,
+          'value'
+        );
+        if (valDescriptor && valDescriptor.set) {
+          valDescriptor.set.call(el, targetOpt.value);
+        } else {
+          el.value = targetOpt.value;
+        }
+
+        // 3. Reset React valueTracker so synthetic change event is recognized
+        const tracker = (el as any)._valueTracker;
+        if (tracker && typeof tracker.setValue === 'function') {
+          tracker.setValue('');
+        }
       } else if (el.options.length > 0) {
         // Fallback: direct assignment
         el.value = value;
       }
 
-      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.dispatchEvent(new Event('focus', { bubbles: true }));
       el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       highlightElement(el);
       return matchedIndex >= 0 || el.value === value;
@@ -174,7 +198,13 @@ export function setElementValue(
       el.value = value;
     }
 
+    const tracker = (el as any)._valueTracker;
+    if (tracker && typeof tracker.setValue === 'function') {
+      tracker.setValue('');
+    }
+
     // Dispatch full suite of bubbling events for React/Angular/Vue
+    el.dispatchEvent(new Event('focus', { bubbles: true }));
     el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: value }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     el.dispatchEvent(new Event('blur', { bubbles: true }));

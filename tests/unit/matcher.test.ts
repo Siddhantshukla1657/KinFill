@@ -28,6 +28,26 @@ describe('Baseline Field Matcher', () => {
     expect(res?.fieldId).toBe('id.aadhaar');
   });
 
+  it('matches camelCase attribute names like travellerGender and passengerGender', () => {
+    const res1 = matchField({ name: 'travellerGender' });
+    expect(res1).not.toBeNull();
+    expect(res1?.fieldId).toBe('identity.gender');
+
+    const res2 = matchField({ elementId: 'passengerGender' });
+    expect(res2).not.toBeNull();
+    expect(res2?.fieldId).toBe('identity.gender');
+  });
+
+  it('matches dropdown by optionsSummary containing Male and Female even without name or label', () => {
+    const res = matchField({
+      type: 'select',
+      optionsSummary: 'Select Gender Male Female Other',
+    });
+    expect(res).not.toBeNull();
+    expect(res?.fieldId).toBe('identity.gender');
+    expect(res?.confidence).toBeGreaterThanOrEqual(0.90);
+  });
+
   it('returns null for unrelated or unknown fields', () => {
     const res = matchField({ name: 'random_field_xyz_99' });
     expect(res).toBeNull();

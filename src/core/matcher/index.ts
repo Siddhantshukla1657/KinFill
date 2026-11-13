@@ -11,6 +11,7 @@ export interface FieldDescriptor {
   ariaLabel?: string;
   maxLength?: number;
   isFilled?: boolean;
+  optionsSummary?: string;
 }
 
 export interface MatchResult {
@@ -52,9 +53,11 @@ const AUTOCOMPLETE_MAP: Record<string, string> = {
 function normalizeText(text?: string): string {
   if (!text) return '';
   return text
+    .replace(/([a-z])([A-Z])/g, '$1 $2') // split camelCase (e.g. travellerGender -> traveller gender)
     .toLowerCase()
     .replace(/[_-]/g, ' ')
-    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -85,8 +88,9 @@ export function matchField(
   const normName = normalizeText(descriptor.name);
   const normId = normalizeText(descriptor.elementId);
   const normPlaceholder = normalizeText(descriptor.placeholder);
+  const normOptions = normalizeText(descriptor.optionsSummary);
 
-  const combinedText = `${normLabel} ${normAria} ${normName} ${normId} ${normPlaceholder}`;
+  const combinedText = `${normLabel} ${normAria} ${normName} ${normId} ${normPlaceholder} ${normOptions}`;
 
   let bestMatch: MatchResult | null = null;
   let highestScore = 0;
@@ -94,6 +98,32 @@ export function matchField(
   for (const def of availableFieldDefs) {
     let score = 0;
     let matchReason = '';
+
+    // Direct Option-content Matching for Select elements
+    if (def.id === 'identity.gender' && normOptions) {
+      const optWords = normOptions.split(/\s+/);
+      if (
+        (optWords.includes('male') && optWords.includes('female')) ||
+        (normOptions.includes('पुरुष') && normOptions.includes('महिला'))
+      ) {
+        score = Math.max(score, 0.95);
+        matchReason = 'Dropdown options contain Male/Female choices';
+      }
+    }
+
+    if (def.id === 'travel.berth_pref' && normOptions) {
+      if (normOptions.includes('lower') || normOptions.includes('berth')) {
+        score = Math.max(score, 0.90);
+        matchReason = 'Dropdown options contain train berth choices';
+      }
+    }
+
+    if (def.id === 'travel.food_pref' && normOptions) {
+      if (normOptions.includes('veg') || normOptions.includes('meal')) {
+        score = Math.max(score, 0.90);
+        matchReason = 'Dropdown options contain food choices';
+      }
+    }
 
     // Check exact label match
     const defNormLabel = normalizeText(def.label);

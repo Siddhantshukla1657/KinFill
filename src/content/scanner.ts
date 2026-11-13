@@ -7,7 +7,7 @@ export function isElementVisible(el: HTMLElement): boolean {
   if (el.hidden || el.style.display === 'none' || el.style.visibility === 'hidden') {
     return false;
   }
-  if (el.hasAttribute('disabled') || el.hasAttribute('readonly')) {
+  if (el.hasAttribute('disabled')) {
     return false;
   }
   if (typeof el.checkVisibility === 'function') {
@@ -92,15 +92,28 @@ export function extractLabelText(el: HTMLElement): string {
   }
 
   // 4. Check preceding sibling or nearby container label
-  const parent = el.parentElement;
-  if (parent) {
-    const prev = el.previousElementSibling;
-    if (prev && ['LABEL', 'SPAN', 'DIV'].includes(prev.tagName) && prev.textContent) {
-      const text = prev.textContent.trim();
-      if (text.length > 0 && text.length < 50) {
-        return text;
+  let curr: HTMLElement | null = el;
+  for (let depth = 0; depth < 3 && curr && curr !== document.body; depth++) {
+    const parent = curr.parentElement;
+    if (parent) {
+      // Check if parent has a label child outside this input
+      const label = parent.querySelector('label');
+      if (label && label.textContent && !label.contains(el)) {
+        const text = label.textContent.trim();
+        if (text.length > 0 && text.length < 50) {
+          return text;
+        }
+      }
+      // Check previous element sibling
+      const prev = parent.previousElementSibling;
+      if (prev && ['LABEL', 'SPAN', 'DIV', 'P', 'H4', 'H5'].includes(prev.tagName) && prev.textContent) {
+        const text = prev.textContent.trim();
+        if (text.length > 0 && text.length < 50) {
+          return text;
+        }
       }
     }
+    curr = parent;
   }
 
   return '';
@@ -126,16 +139,29 @@ export function scanFillableElements(): ScannedElementInfo[] {
   for (const el of elements) {
     if (!isElementVisible(el)) continue;
 
+    let optionsSummary: string | undefined;
+    let placeholder = el.getAttribute('placeholder') || undefined;
+
+    if (el instanceof HTMLSelectElement) {
+      const opts = Array.from(el.options);
+      optionsSummary = opts.slice(0, 15).map((o) => o.text.trim()).join(' ');
+      if (!placeholder && opts.length > 0) {
+        const opt0Text = (opts[0].text || '').trim();
+        if (opt0Text) placeholder = opt0Text;
+      }
+    }
+
     const descriptor: FieldDescriptor = {
       elementId: el.id || undefined,
       name: el.name || undefined,
       autocomplete: el.getAttribute('autocomplete') || undefined,
       type: (el instanceof HTMLSelectElement ? 'select' : el.type || 'text').toLowerCase(),
-      placeholder: el.getAttribute('placeholder') || undefined,
+      placeholder,
       ariaLabel: el.getAttribute('aria-label') || undefined,
       label: extractLabelText(el),
       maxLength: (el as HTMLInputElement).maxLength > 0 ? (el as HTMLInputElement).maxLength : undefined,
       isFilled: isElementAlreadyFilled(el),
+      optionsSummary,
     };
 
     scanned.push({ descriptor, element: el });
