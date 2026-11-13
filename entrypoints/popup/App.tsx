@@ -124,6 +124,18 @@ export default function App() {
     }
   }
 
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+
+  async function handleHardReset() {
+    // Wipe ALL extension storage so the user can re-initialize from scratch.
+    // This is the recovery path when the vault is corrupt (e.g. old salt-mismatch bug).
+    await chrome.storage.local.clear();
+    const session = (chrome.storage as any).session;
+    if (session) await session.clear();
+    setShowResetConfirm(false);
+    await loadStatus();
+  }
+
   async function handleTriggerUndo() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
@@ -241,6 +253,37 @@ export default function App() {
           <button onClick={openOptions} style={styles.linkBtn}>
             <Settings style={{ width: 14, height: 14, marginRight: 4 }} /> Options
           </button>
+          {!showResetConfirm ? (
+            <button
+              type="button"
+              onClick={() => setShowResetConfirm(true)}
+              style={{ ...styles.linkBtn, color: '#B91C1C', marginLeft: 12 }}
+            >
+              Reset Vault
+            </button>
+          ) : (
+            <div style={{ marginTop: 10, padding: '8px 10px', backgroundColor: '#FEF2F2', borderRadius: 6, border: '1px solid #FECACA' }}>
+              <p style={{ fontSize: 11, color: '#7F1D1D', margin: '0 0 8px 0', lineHeight: 1.4 }}>
+                This permanently deletes all vault data. This cannot be undone.
+              </p>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  type="button"
+                  onClick={handleHardReset}
+                  style={{ flex: 1, padding: '5px 8px', fontSize: 11, backgroundColor: '#B91C1C', color: '#FFFFFF', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 600 }}
+                >
+                  Yes, Delete All Data
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowResetConfirm(false)}
+                  style={{ flex: 1, padding: '5px 8px', fontSize: 11, backgroundColor: '#F1F5F9', color: '#334155', border: '1px solid #CBD5E1', borderRadius: 5, cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

@@ -79,6 +79,12 @@ async function getCachedSessionKey(): Promise<CryptoKey> {
 
 /**
  * Unlocks the vault using the provided passphrase and caches the derived key in session storage.
+ *
+ * Returns true on success.
+ * Returns false if the passphrase is wrong.
+ * Throws a descriptive error if the vault envelope is missing or structurally corrupt
+ * (e.g. was written by the old buggy saveVaultData that regenerated a random salt on
+ * every write, so envelope.salt no longer matches the key the data was encrypted with).
  */
 export async function unlockVault(passphrase: string): Promise<boolean> {
   const result = await getLocalStorage().get(STORAGE_KEY_ENVELOPE);
@@ -91,11 +97,26 @@ export async function unlockVault(passphrase: string): Promise<boolean> {
   const key = await deriveKeyFromPassphrase(passphrase, saltBytes);
 
   // Validate passphrase by attempting decrypt
+  let decryptOk = false;
   try {
     await decryptData<VaultData>(envelope, key);
-  } catch (err) {
-    return false; // Wrong passphrase
+    decryptOk = true;
+  } catch (err: any) {
+    // Distinguish integrity failure (salt mismatch / corrupted vault) from wrong passphrase.
+    // A corrupted envelope throws "Integrity check failed" or "Decryption failed".
+    // We surface it as a clear recovery message instead of a silent false.
+    if (err?.message?.includes('Integrity check failed')) {
+      throw new Error(
+        'Vault data is corrupt (salt mismatch from a previous bug). ' +
+        'Please go to chrome://extensions → KinFill → Remove, ' +
+        'then reload the extension and create a new vault.'
+      );
+    }
+    // Wrong passphrase — return false so the UI can show "Incorrect passphrase"
+    return false;
   }
+
+  if (!decryptOk) return false;
 
   // Cache key in session storage
   const session = getSessionStorage();
