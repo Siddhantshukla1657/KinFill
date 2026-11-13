@@ -111,18 +111,48 @@ export default function App() {
       return;
     }
 
+    // Check for browser internal pages where extensions cannot run
+    if (tab.url?.startsWith('chrome://') || tab.url?.startsWith('edge://') || tab.url?.startsWith('chrome-extension://')) {
+      setErrorMsg('Extensions cannot fill browser internal pages. Please switch to a web page with a form.');
+      return;
+    }
+
     try {
-      const res: any = await chrome.tabs.sendMessage(tab.id, {
-        action: 'EXECUTE_FILL',
-        personId: publicIndex?.activePersonId,
-      });
+      let res: any;
+      try {
+        res = await chrome.tabs.sendMessage(tab.id, {
+          action: 'EXECUTE_FILL',
+          personId: publicIndex?.activePersonId,
+        });
+      } catch (err: any) {
+        // Content script disconnected or tab loaded before extension reload.
+        // Inject content script on-demand using chrome.scripting and retry once!
+        if (chrome.scripting && tab.id) {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['content-scripts/content.js'],
+          });
+          await new Promise((resolve) => setTimeout(resolve, 150));
+          res = await chrome.tabs.sendMessage(tab.id, {
+            action: 'EXECUTE_FILL',
+            personId: publicIndex?.activePersonId,
+          });
+        } else {
+          throw err;
+        }
+      }
+
       if (res && res.success) {
-        setStatusMsg(`Filled ${res.filledCount} fields!`);
+        if (res.filledCount > 0) {
+          setStatusMsg(`Filled ${res.filledCount} fields!`);
+        } else {
+          setStatusMsg(res.message || 'All matching fields are already filled.');
+        }
       } else {
         setErrorMsg(res?.message || 'No fields filled');
       }
-    } catch (err) {
-      setErrorMsg('Cannot access this page or no form found.');
+    } catch (err: any) {
+      setErrorMsg('Could not connect to page. Try refreshing the page (F5) and click Fill again.');
     }
   }
 
@@ -142,7 +172,21 @@ export default function App() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
     try {
-      const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_LAST_FILL' });
+      let res: any;
+      try {
+        res = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_LAST_FILL' });
+      } catch (err: any) {
+        if (chrome.scripting && tab.id) {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['content-scripts/content.js'],
+          });
+          await new Promise((resolve) => setTimeout(resolve, 150));
+          res = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_LAST_FILL' });
+        } else {
+          throw err;
+        }
+      }
       setStatusMsg(`Restored ${res?.restoredCount || 0} fields.`);
     } catch (err) {
       setErrorMsg('Failed to undo.');

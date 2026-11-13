@@ -91,29 +91,45 @@ export function extractLabelText(el: HTMLElement): string {
     return (clone.textContent || '').trim();
   }
 
-  // 4. Check preceding sibling or nearby container label
-  let curr: HTMLElement | null = el;
-  for (let depth = 0; depth < 3 && curr && curr !== document.body; depth++) {
-    const parent = curr.parentElement;
-    if (parent) {
-      // Check if parent has a label child outside this input
-      const label = parent.querySelector('label');
+  // 4. Check immediate previous sibling element (LABEL, SPAN, P, DIV, etc.)
+  const prev = el.previousElementSibling;
+  if (prev && ['LABEL', 'SPAN', 'DIV', 'P', 'H4', 'H5'].includes(prev.tagName) && prev.textContent) {
+    const text = prev.textContent.trim();
+    if (text.length > 0 && text.length < 60) {
+      return text;
+    }
+  }
+
+  // 5. Check parent container ONLY if it is an isolated single-field wrapper (e.g. .form-group, .select-wrapper)
+  let curr: HTMLElement | null = el.parentElement;
+  for (
+    let depth = 0;
+    depth < 2 && curr && !['FORM', 'BODY', 'MAIN', 'FIELDSET', 'TABLE', 'TBODY'].includes(curr.tagName);
+    depth++
+  ) {
+    const inputsInContainer = curr.querySelectorAll('input, select, textarea');
+    // Only associate if this wrapper contains only this input (prevent cross-field label contamination)
+    if (inputsInContainer.length === 1) {
+      const label = curr.querySelector('label');
       if (label && label.textContent && !label.contains(el)) {
         const text = label.textContent.trim();
-        if (text.length > 0 && text.length < 50) {
+        if (text.length > 0 && text.length < 60) {
           return text;
         }
       }
-      // Check previous element sibling
-      const prev = parent.previousElementSibling;
-      if (prev && ['LABEL', 'SPAN', 'DIV', 'P', 'H4', 'H5'].includes(prev.tagName) && prev.textContent) {
-        const text = prev.textContent.trim();
-        if (text.length > 0 && text.length < 50) {
+      const prevSibling = curr.previousElementSibling;
+      if (
+        prevSibling &&
+        ['LABEL', 'SPAN', 'DIV', 'P'].includes(prevSibling.tagName) &&
+        prevSibling.textContent
+      ) {
+        const text = prevSibling.textContent.trim();
+        if (text.length > 0 && text.length < 60) {
           return text;
         }
       }
     }
-    curr = parent;
+    curr = curr.parentElement;
   }
 
   return '';
