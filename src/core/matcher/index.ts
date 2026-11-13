@@ -25,6 +25,7 @@ const AUTOCOMPLETE_MAP: Record<string, string> = {
   'family-name': 'identity.last_name',
   name: 'identity.full_name',
   sex: 'identity.gender',
+  gender: 'identity.gender',
   bday: 'identity.dob',
   'bday-day': 'identity.dob_day',
   'bday-month': 'identity.dob_month',

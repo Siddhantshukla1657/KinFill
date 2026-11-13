@@ -78,7 +78,12 @@ export function resolveFillPlan(
         break;
       }
       case 'identity.gender': {
-        resolvedValue = personFieldValues.get('identity.gender') || '';
+        const rawGender = personFieldValues.get('identity.gender') || '';
+        if (descriptor.maxLength === 1) {
+          resolvedValue = rawGender.charAt(0).toUpperCase();
+        } else {
+          resolvedValue = rawGender;
+        }
         break;
       }
       case 'identity.dob': {
